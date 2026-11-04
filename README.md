@@ -62,6 +62,9 @@ python ShutdownTimer.py
 
 # 许可协议 / License
 
+**SPDX-License-Identifier:** `CC-BY-NC-4.0`
+（GitHub 的许可证索引不含 NC 系列，仓库头部会显示 “Other”，不影响授权效力）
+
 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh">
   <img src="https://licensebuttons.net/l/by-nc/4.0/88x31.png" alt="CC BY-NC 4.0" align="left" hspace="10">
 </a>
