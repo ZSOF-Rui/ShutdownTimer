@@ -140,6 +140,7 @@ window.ST_I18N = {
     'footer.releases': '发布版本',
     'footer.issues': '问题反馈',
     'footer.made': '用 Python + tkinter 写成，仅依赖 Pillow。',
+    'footer.license': 'CC BY-NC 4.0 授权',
     'footer.version': '版本',
 
     /* —— 更新日志页 —— */
@@ -327,6 +328,7 @@ window.ST_I18N = {
     'footer.releases': 'Releases',
     'footer.issues': 'Report an issue',
     'footer.made': 'Built with Python + tkinter, with Pillow as the only dependency.',
+    'footer.license': 'licensed under CC BY-NC 4.0',
     'footer.version': 'Version',
 
     /* —— Changelog page —— */

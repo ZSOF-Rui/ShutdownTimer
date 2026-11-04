@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
-![License](https://img.shields.io/badge/license-Proprietary-red)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/deed.zh)
 ![Version](https://img.shields.io/badge/version-1.0.0-orange)
 
 ---
@@ -47,7 +47,7 @@
 
 ### 从源码运行
 
-在遵守本许可协议的前提下，你可以克隆源码并在本地运行：
+本作品以 CC BY-NC 4.0 授权，你可以自由克隆、阅读、修改并在本地运行（限非商业用途）：
 
 ```bash
 git clone https://github.com/ZSOF-Rui/ShutdownTimer.git
@@ -56,61 +56,72 @@ pip install Pillow
 python ShutdownTimer.py
 ```
 
-> 源码运行仅限个人非商业目的。如需其他用途，请先联系版权人获取书面授权。
+> 需要商用（集成进付费产品、对外提供收费服务等）请先联系版权人取得书面授权，见下方「许可协议」。
 
 ---
 
 # 许可协议 / License
 
-**ShutdownTimer Proprietary License**  
-Copyright (c) 2026 ZSOF.Rui. All Rights Reserved.
+<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh">
+  <img src="https://licensebuttons.net/l/by-nc/4.0/88x31.png" alt="CC BY-NC 4.0" align="left" hspace="10">
+</a>
 
-本软件及其源代码、文档、图像、图标等所有相关材料（以下简称“本软件”）均为 ZSOF.Rui（以下简称“版权人”）的专有财产，受中华人民共和国著作权法及国际版权公约保护。
+**ShutdownTimer** 的源代码、文档、图像与图标等作品，采用
+[知识共享 署名-非商业性使用 4.0 国际许可协议（CC BY-NC 4.0）](https://creativecommons.org/licenses/by-nc/4.0/deed.zh) 授权。
+完整法务文本见仓库根目录的 [LICENSE](LICENSE)。
 
-## 一、有限授权
+Copyright (c) 2026 ZSOF.Rui
 
-在遵守本许可的前提下，版权人授予你一项非独占、不可转让、可撤销的有限许可，允许你：
+<br clear="all">
 
-1. 为个人非商业目的下载、安装、运行本软件；
-2. 为个人非商业目的克隆、下载源码并在本地运行；
-3. 为备份目的制作本软件副本，但不得向任何第三方提供。
+## 你可以
 
-## 二、禁止事项
+在遵守本协议的前提下，自由地：
 
-未经版权人事先书面授权，任何个人或组织不得：
+- **共享** — 在任何媒介以任何形式复制、再传播本作品；
+- **演绎** — 修改、转换或以本作品为基础进行创作，并分发你的版本；
+- 用于**个人、学习、研究等非商业目的**，无需另行申请许可。
 
-1. 修改、改编、翻译、演绎本软件，或基于本软件创建衍生作品；
-2. 转售、出租、出借本软件；
-3. 将本软件用于任何商业目的，包括但不限于集成到商业产品、提供付费服务、用于盈利性经营活动；
-4. 移除、修改或隐藏本软件中的版权声明、作者署名或本许可条款；
-5. 对本软件进行反向工程、反编译或反汇编（法律强制允许的情形除外）。
+## 你必须
 
-> 在 GitHub 等平台公开浏览或 fork 本仓库，不视为获得本许可之外的任何授权。fork 后的副本不得用于任何目的，也不得修改、分发或商用。
+- **署名（BY）** — 给出合理的署名，提供指向本许可协议的链接，并说明你是否修改了原作品；
+  不得以任何方式暗示版权人为你的使用背书。
+- **非商业性使用（NC）** — 不得将本作品用于主要追求商业利益或货币报酬的用途
+  （包括但不限于集成到商业产品、提供付费服务、用于盈利性经营活动）。
 
-## 三、授权获取
+## 你不可以
 
-如需超出上述有限授权的使用，请通过以下方式联系版权人获取书面授权：
+- 移除、篡改或隐藏本作品中的版权声明、作者署名或许可条款；
+- 对本作品施加法律条款或技术措施，限制他人获得本协议授予的自由；
+- 用于商业目的——如需商用，请先取得书面授权（见下）。
+
+> 反向工程、反编译仅在法律明确允许的范围内（如互操作性）才被容许。
+
+## 商用与例外授权
+
+超出 CC BY-NC 4.0 授权范围的使用（商业发行、付费服务、免除署名等），
+请通过以下方式联系版权人获取书面授权：
 
 - 邮箱：xinchencloud@outlook.com
 - GitHub：https://github.com/ZSOF-Rui
 
-## 四、免责声明
+## 免责声明
 
-本软件按“现状”提供，不附带任何明示或暗示的保证，包括但不限于对适销性、特定用途适用性和非侵权性的保证。在任何情况下，版权人均不对因使用或无法使用本软件而产生的任何直接、间接、偶然、特殊或后果性损害承担责任。
-
-## 五、许可终止
-
-违反本许可任何条款的，授权自动终止，且无需版权人另行通知。终止后，违规方应立即停止使用并销毁本软件的所有副本。
-
-## 六、适用法律
-
-本许可适用中华人民共和国法律。因本许可产生的争议，双方应友好协商解决；协商不成的，提交版权人所在地有管辖权的人民法院裁决。
+本作品按「现状」提供，版权人不提供任何明示或暗示的保证，包括但不限于适销性、
+特定用途适用性和非侵权性保证。在任何情况下，版权人均不对因使用或无法使用本作品
+而产生的任何直接、间接、偶然、特殊或后果性损害承担责任。
 
 ---
 
-**ShutdownTimer Proprietary License**  
-Copyright (c) 2026 ZSOF.Rui. All Rights Reserved.
+**License: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**
+Copyright (c) 2026 ZSOF.Rui
 
-All rights not expressly granted herein are reserved by the copyright holder. Unauthorized use, reproduction, modification, or distribution of this software, in whole or in part, is strictly prohibited and may result in severe civil and criminal penalties.
+You are free to share and adapt this work for **non-commercial** purposes only,
+as long as you give appropriate credit, indicate the changes you made, and
+provide a link to the license. Commercial use requires prior written permission
+from the copyright holder. See [LICENSE](LICENSE) for the full legal code.
+
+中文段落是对 CC BY-NC 4.0 的非官方摘要；如有出入，以
+[LICENSE](LICENSE) 中的英文法务原文为准。
 
 ---
