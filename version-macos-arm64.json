@@ -1,8 +1,9 @@
 {
-  "version": "1.0.3",
-  "release_date": "2026-10-19",
-  "notes": "macOS（Apple 芯片） 版发布",
+  "version": "1.0.4",
+  "release_date": "2026-11-04",
+  "notes": "v1.0.4：修复 macOS 圆环/图标位图不显示、定时对话框换主题不跟色；新增分钟/小时单位、指定时刻与日循环、关机前提醒与系统通知。",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer-macos-arm64.dmg",
-  "sha256": "9ae6249d37e08fb1d34891bb0d513d79634fce32307b052632a9433266408a9f",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.3"
+  "sha256": "0cdce9a4ff4a68e6493f74fbbcad2a563987c175a5e06585602dd4580db49d75",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4",
+  "notes_en": "v1.0.4: fixed the ring/icon bitmaps sometimes not drawing on macOS and the schedule dialog keeping the old theme; new minute/hour units, clock-time and weekly rules, pre-shutdown reminder and system notification."
 }
