@@ -1,8 +1,9 @@
 {
-  "version": "1.0.3",
-  "release_date": "2026-10-19",
-  "notes": "Windows 10/11 x64 版发布",
+  "version": "1.0.4",
+  "release_date": "2026-11-04",
+  "notes": "v1.0.4：托盘常驻、锁屏/睡眠到点必关、主题切换跟手并修复高亮；新增分钟/小时单位、指定时刻与日循环、关机前提醒与定时日志。",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer.exe",
-  "sha256": "a35b26cd24cb582221a8bfa04752178f8a9d6cf9ef9bf5f85c6ab156e988b346",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.3"
+  "sha256": "6daafa920923eb0bd22356467be732e9e61125ed72a1ec9bfba1420d27cbae0f",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4",
+  "notes_en": "v1.0.4: tray residency, shutdown fires even when locked or asleep, instant theme switching with the highlight fixed; new minute/hour units, scheduled clock time and weekly rules, a 60-second pre-shutdown reminder and a shutdown log."
 }

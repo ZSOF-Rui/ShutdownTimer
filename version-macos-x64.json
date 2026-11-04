@@ -1,8 +1,9 @@
 {
-  "version": "1.0.3",
-  "release_date": "2026-10-19",
-  "notes": "macOS（Intel） 版发布",
+  "version": "1.0.4",
+  "release_date": "2026-11-04",
+  "notes": "v1.0.4：与 Apple 芯片版功能一致（macOS 12+，Intel）。",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer-macos-x64.dmg",
-  "sha256": "00bd946306c90c94da7d0001a6be7badd98fbb1878d3d4181f72d29ac00c927f",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.3"
+  "sha256": "1114fb0928c2cdcf269339fda634613fced24f0d614a77f7e0627b2573a27bf7",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4",
+  "notes_en": "v1.0.4: same features as the Apple silicon build (macOS 12+, Intel)."
 }
