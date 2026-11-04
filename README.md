@@ -7,7 +7,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/deed.zh)
-![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Version](https://img.shields.io/badge/version-1.0.4-orange)
 
 ---
 
@@ -41,7 +41,8 @@
 
 - **Windows 10 / 11（64 位）**：`ShutdownTimer.exe`（双击即用，无需安装）
 - **Windows 7 SP1 及以上 / 32 位**：`ShutdownTimer_x86.exe`（老机器与 Win7 选这个）
-- **macOS**：`ShutdownTimer.app.zip`（解压后拖入 Applications）
+- **macOS Apple 芯片（arm64）**：`ShutdownTimer-macos-arm64.dmg`
+- **macOS Intel（x64）**：`ShutdownTimer-macos-x64.dmg`（挂载后把 app 拖进 Applications）
 
 > 两个 Windows 版本功能完全一致，只是打包架构不同：x64 版性能更好，x86 版兼容 32 位系统与 Windows 7。
 

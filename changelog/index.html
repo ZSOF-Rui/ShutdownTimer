@@ -109,6 +109,44 @@
     </div>
 
     <div class="timeline" id="timeline">
+      <!-- v1.0.4 -->
+      <article class="release-entry reveal" id="v1-0-4" data-entry>
+        <div class="release-entry__head">
+          <h2 class="release-entry__version">v1.0.4</h2>
+          <span class="release-entry__date">2026-11-05</span>
+        </div>
+
+        <section class="release-group release-group--new" data-group="new">
+          <h3 class="release-group__title"><span class="tag" data-i18n="cl.tag.new">新增</span></h3>
+          <ul>
+            <li data-i18n="cl.v104.new.0">计时单位三档（秒 / 分钟 / 小时），快捷项自带单位，点「5 分」直接切到分钟</li>
+            <li data-i18n="cl.v104.new.1">按设定时刻关机（跨日期一次性）与日循环规则（按星期重复），配置持久化，重开程序仍然生效</li>
+            <li data-i18n="cl.v104.new.2">关机前 60 秒右下角浮层提醒，可一键取消；macOS 同步发送系统通知</li>
+            <li data-i18n="cl.v104.new.3">设置页新增「定时关机日志」，记录每次设定与真实触发时刻</li>
+            <li data-i18n="cl.v104.new.4">关闭窗口不再退出程序，而是收进系统托盘常驻后台（Windows）；托盘菜单可打开主界面或退出</li>
+          </ul>
+        </section>
+
+        <section class="release-group release-group--fix" data-group="fix">
+          <h3 class="release-group__title"><span class="tag" data-i18n="cl.tag.fix">修复</span></h3>
+          <ul>
+            <li data-i18n="cl.v104.fix.0">修复锁屏 / 睡眠到点不关机：改用系统可唤醒定时器，待机中被唤醒即补关；界面未响应时由独立线程兜底执行</li>
+            <li data-i18n="cl.v104.fix.1">修复切换主题后设置项的选中高亮仍停在旧配色（图标位图按主题预渲染，此前没有重建）</li>
+            <li data-i18n="cl.v104.fix.2">修复 macOS 下圆环与图标位图可能不显示（PhotoImage 未绑定到 Tk 解释器）</li>
+            <li data-i18n="cl.v104.fix.3">修复定时对话框开着时切换主题不跟着换色</li>
+          </ul>
+        </section>
+
+        <section class="release-group release-group--improve" data-group="improve">
+          <h3 class="release-group__title"><span class="tag" data-i18n="cl.tag.improve">优化</span></h3>
+          <ul>
+            <li data-i18n="cl.v104.improve.0">切换主题立刻给出选中反馈，配色渐变压缩到约 75ms，不再像点了没反应</li>
+            <li data-i18n="cl.v104.improve.1">倒计时圆环改为分段渐变 + 柔光 + 圆头端点，并按 1° 缓存位图，CPU 占用更低</li>
+            <li data-i18n="cl.v104.improve.2">关机命令带强制参数，锁屏下的「保存更改」对话框不再把关机流程卡住</li>
+          </ul>
+        </section>
+      </article>
+
       <!-- v1.0.3 -->
       <article class="release-entry reveal" id="v1-0-3" data-entry>
         <div class="release-entry__head">
@@ -228,7 +266,7 @@
   <div class="container">
     <div class="footer__bottom" style="border-top:0;padding-top:32px">
       <span>© 2026 ZSOF.Rui · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" rel="noopener" data-i18n="footer.license">CC BY-NC 4.0 授权</a></span>
-      <span><span data-i18n="footer.version">版本</span> <span data-version>v1.0.3</span></span>
+      <span><span data-i18n="footer.version">版本</span> <span data-version>v1.0.4</span></span>
       <a class="footer__social" href="https://github.com/ZSOF-Rui/ShutdownTimer" target="_blank" rel="noopener" aria-label="GitHub" data-i18n-aria="nav.github">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/>
