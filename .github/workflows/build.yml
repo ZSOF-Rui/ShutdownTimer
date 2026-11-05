@@ -65,6 +65,7 @@ jobs:
           python-version: '3.12'
 
       - name: 从源码读 CURRENT_VERSION
+        id: read
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -316,6 +317,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: 确认版本号传到了
+        env:
+          APP_VERSION: ${{ needs.version.outputs.app_version }}
+        run: |
+          # 上一版这里 steps.read 缺 id，outputs 静默变空，把 "version": "" 的清单推上了仓库
+          if [ -z "$APP_VERSION" ]; then
+            echo "::error::APP_VERSION 为空：version job 的 app_version 没传过来，" \
+                 "别把无版本号的清单和 commit 推上仓库"
+            exit 1
+          fi
+          echo "本次发布版本：v$APP_VERSION"
+
       - uses: actions/checkout@v5
 
       - name: 落到目标分支上，并确认源码就是编的那份
