@@ -1,0 +1,22 @@
+{
+  "windows-x64": {
+    "notes": "v1.0.4：托盘常驻、锁屏/睡眠到点必关、主题切换跟手并修复高亮；新增分钟/小时单位、指定时刻与日循环、关机前提醒与定时日志。",
+    "notes_en": "v1.0.4: tray residency, shutdown fires even when locked or asleep, instant theme switching with the highlight fixed; new minute/hour units, scheduled clock time and weekly rules, a 60-second pre-shutdown reminder and a shutdown log."
+  },
+  "windows-x86": {
+    "notes": "v1.0.4：与 x64 版功能一致（Windows 7 / 32 位）。",
+    "notes_en": "v1.0.4: same features as the x64 build (Windows 7 / 32-bit)."
+  },
+  "macos-arm64": {
+    "notes": "v1.0.4：修复 macOS 圆环/图标位图不显示、定时对话框换主题不跟色；新增分钟/小时单位、指定时刻与日循环、关机前提醒与系统通知。",
+    "notes_en": "v1.0.4: fixed the ring/icon bitmaps sometimes not drawing on macOS and the schedule dialog keeping the old theme; new minute/hour units, clock-time and weekly rules, pre-shutdown reminder and system notification."
+  },
+  "macos-x64": {
+    "notes": "v1.0.4：与 Apple 芯片版功能一致（macOS 12+，Intel）。",
+    "notes_en": "v1.0.4: same features as the Apple silicon build (macOS 12+, Intel)."
+  },
+  "legacy": {
+    "notes": "新增：关闭窗口收进托盘常驻后台，定时单位三档（秒/分钟/小时）\n新增：按设定时刻关机与按星期循环的日规则，关机前 60 秒提醒，定时关机日志\n修复：锁屏 / 睡眠到点不关机（改用系统可唤醒定时器 + 独立线程兜底）\n修复：切换主题后选中高亮停在旧配色、主题切换响应拖沓",
+    "notes_en": "New: closing the window now hides the app in the tray; timer units cover s/min/h\nNew: fire at a clock time, weekly repeating rules, a 60-second pre-shutdown reminder and a shutdown log\nFixed: timers never firing while locked or asleep (wakeable system timer plus a watchdog thread)\nFixed: theme switch left the settings highlight on the old colours and felt laggy"
+  }
+}

@@ -5,7 +5,7 @@
 > 一款精美的跨平台定时关机工具，让电脑在指定时间优雅地自动关闭。
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/deed.zh)
 ![Version](https://img.shields.io/badge/version-1.0.4-orange)
 
@@ -15,21 +15,35 @@
 
 - 🎨 **精美界面** — 圆角卡片式设计，平滑动画，支持深色/浅色模式
 - 🖼️ **自定义壁纸** — 本地图片 / 网络链接 / 随机图源（Picsum、LoremFlickr、二次元、Bing）
-- 🌈 **四种主题** — 午夜蓝 / 暗夜紫 / 森林绿 / 落日橙
+- 🌈 **四种主题** — 午夜蓝 / 暗夜紫 / 森林绿 / 落日橙，切换跟手、无需重启
 - 🌏 **中英双语** — 一键切换，丝滑过渡
-- ⚡ **快速预设** — 5分钟 / 10分钟 / 30分钟 / 1小时
-- 🔒 **锁屏可靠** — 后台线程 + wall clock，锁屏后仍能准时触发
+- ⏱️ **三种单位** — 秒 / 分钟 / 小时，外加 5 分 / 10 分 / 30 分 / 1 小时快捷预设
+- 🗓️ **定时关机** — 指定时刻只关一次，或按星期日循环（周一到周五 23:30 之类）
+- 🔔 **关机前提醒** — 最后 60 秒右下角浮层，一键取消
+- 📋 **定时日志** — 记下每次设定与触发，「到点没关」能回看原因
+- 🔒 **锁屏可靠** — 交给内核可唤醒定时器，锁屏、睡眠、待机都能准时触发
+- 🖱️ **托盘常驻** — 关窗口不退出程序，日循环需要它一直在
 - 🚀 **开机自启** — 一键开关，注册表 / LaunchAgents 自动处理
 - 🔄 **自动更新** — 检测新版本，一键下载替换重启
-- 💾 **配置持久化** — 主题、语言、壁纸全部记住
+- 💾 **配置持久化** — 主题、语言、壁纸、定时规则全部记住
 
 ---
 
 ## 📸 截图
 
-| 主界面 | 设置面板 |
+以下都是 v1.0.4 实机截图（浅色模式 · 午夜蓝主题）。
+
+| 主界面 | 倒计时进行中 |
 |:---:|:---:|
-| ![main](docs/screenshot-main.png) | ![settings](docs/screenshot-settings.png) |
+| ![主界面](docs/screenshot-main.png)<br>秒 / 分钟 / 小时三种单位与快捷预设 | ![倒计时](docs/screenshot-countdown.png)<br>圆环进度 + 具体关机时刻，按钮换成「取消定时」 |
+
+| 设置面板 | 定时关机 |
+|:---:|:---:|
+| ![设置面板](docs/screenshot-settings.png)<br>语言、四种主题、壁纸、自启、更新检查、定时日志入口 | ![定时关机](docs/screenshot-schedule.png)<br>指定时刻 / 日循环两个分段，星期可单选多选 |
+
+| 关机前提醒 | 定时关机日志 |
+|:---:|:---:|
+| ![关机前提醒](docs/screenshot-reminder.png)<br>最后 60 秒右下角浮层，可直接取消关机 | ![定时日志](docs/screenshot-log.png)<br>每一次设定与触发都留了一行 |
 
 ---
 
@@ -57,7 +71,34 @@ pip install Pillow
 python ShutdownTimer.py
 ```
 
+需要 Python 3.8 及以上（Windows 7 / 32 位产物用的就是 3.8），唯一第三方依赖是 Pillow。
+
+仓库根目录的三份文件就是发布产物的全部输入：
+
+| 文件 | 作用 |
+|:---|:---|
+| [`ShutdownTimer.py`](ShutdownTimer.py) | 全部源码，单文件，四个平台共用同一份 |
+| [`app.ico`](app.ico) | 程序图标，Windows 打包直接引用，macOS 由它现出 `.icns` |
+| [`selfcheck.py`](selfcheck.py) | 自检脚本，`python selfcheck.py` 无人值守跑一遍关键路径 |
+
+> `selfcheck.py` 里的关机调用被替换成了空函数，跑它不会真的关机。
+
 > 需要商用（集成进付费产品、对外提供收费服务等）请先联系版权人取得书面授权，见下方「许可协议」。
+
+### 自己构建
+
+仓库自带 [.github/workflows/build.yml](.github/workflows/build.yml)：改一次
+`ShutdownTimer.py` 推上来（或打一个 `v*` 标签），Actions 就用同一份源码编出
+上面四个产物，编完自动把仓库里对应的 `exe` / `dmg` 和四份 `version*.json`
+换成新版本，Pages 跟着刷新，不用手动传文件。
+
+- 版本号只认代码里的 `CURRENT_VERSION`；用标签触发时会再核对
+  `tag == v<CURRENT_VERSION>`，对不上直接停，避免编出「标签 1.0.5、清单 1.0.4」
+- 更新提示文案在根目录 [`release-notes.json`](release-notes.json)，改文案不用动 workflow
+- 自动提交的信息带 `[skip ci]`，且 workflow 的 `paths-ignore` 排除了所有产物与清单，
+  不会自己把自己再触发一遍
+- 某一条腿没编出来（比如 macOS runner 一时抢不到机器）时，另外三条照样替换，
+  日志里会写明缺了哪个
 
 ---
 

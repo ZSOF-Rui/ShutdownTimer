@@ -1,0 +1,453 @@
+name: build-release
+
+# ============================================================================
+# 站点仓库自己出四个产物，编完直接把仓库里对应版本的文件换掉：
+#   windows-x64  → ShutdownTimer.exe             + version.json
+#   windows-x86  → ShutdownTimer_x86.exe         + version-x86.json   （Win7/32 位）
+#   macos-arm64  → ShutdownTimer-macos-arm64.dmg + version-macos-arm64.json
+#   macos-x64    → ShutdownTimer-macos-x64.dmg   + version-macos-x64.json
+#   另外顺手更新老版本程序读的 update/version.json（沿用 x64 的 sha256）
+#
+# 版本号只有一个来源：ShutdownTimer.py 里的 CURRENT_VERSION。
+# 标签触发时再校验一次 tag == v<CURRENT_VERSION>，对不上就停，避免编出
+# 「标签 v1.0.5、清单写 1.0.4」这种自相矛盾的发布。
+# 文案（notes / notes_en）来自根目录 release-notes.json，改文案不用动这里。
+#
+# 防循环：publish 的提交信息带 [skip ci]，而且 paths-ignore 已经把产物和清单
+#         全排除在外，自动提交不会再触发一次构建。
+# 公开仓库不消耗私有 macOS 分钟数，这也是把构建挪到这里的原因。
+# ============================================================================
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore:
+      - 'ShutdownTimer.exe'
+      - 'ShutdownTimer_x86.exe'
+      - 'ShutdownTimer-*.exe'
+      - 'ShutdownTimer-*.dmg'
+      - 'version.json'
+      - 'version-*.json'
+      - 'update/**'
+      - 'docs/**'
+      - 'changelog/**'
+      - 'assets/**'
+      - '*.html'
+      - 'README.md'
+      - 'LICENSE'
+
+env:
+  SITE_URL: 'https://zsof-rui.github.io/ShutdownTimer'
+  # ★ Windows runner 的控制台是 cp1252，把含中文的 JSON 打到日志会 UnicodeEncodeError
+  PYTHONIOENCODING: 'utf-8'
+
+# 同一分支连续推送时取消还在跑的旧构建，省时间也避免两份产物抢着提交
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ========================== 版本号 ==========================
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ steps.read.outputs.app_version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 从源码读 CURRENT_VERSION
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, re
+          src = pathlib.Path("ShutdownTimer.py").read_text(encoding="utf-8")
+          m = re.search(r'^CURRENT_VERSION\s*=\s*"([^"]+)"', src, re.M)
+          if not m:
+              raise SystemExit("ShutdownTimer.py 里找不到 CURRENT_VERSION")
+          version = m.group(1)
+          print("CURRENT_VERSION = v%s" % version)
+          if os.environ["REF_TYPE"] == "tag":
+              tag = os.environ["REF_NAME"]
+              if tag != "v" + version:
+                  raise SystemExit("标签 %s 与代码里的 v%s 对不上，"
+                                   "先改 CURRENT_VERSION 再打标签" % (tag, version))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("app_version=%s\n" % version)
+          PY
+
+  # ========================== Windows ==========================
+  windows:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            py: '3.12'
+            asset: ShutdownTimer.exe
+            manifest: version.json
+            notes_key: windows-x64
+          - arch: x86
+            py: '3.8'                  # Win7 只能用 3.8，而且必须是 32 位
+            asset: ShutdownTimer_x86.exe
+            manifest: version-x86.json
+            notes_key: windows-x86
+    runs-on: windows-latest
+    env:
+      APP_VERSION: ${{ needs.version.outputs.app_version }}
+    defaults:
+      run:
+        shell: bash               # 统一用 bash，续行符和 heredoc 才好写
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.py }}
+          architecture: ${{ matrix.arch }}
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pillow nuitka
+
+      - name: 编译单文件 exe
+        run: |
+          python -m nuitka --onefile \
+            --windows-console-mode=disable \
+            --windows-icon-from-ico=app.ico \
+            --enable-plugin=tk-inter \
+            --include-package=PIL \
+            --assume-yes-for-downloads \
+            --output-filename="${{ matrix.asset }}" \
+            --output-dir=dist-win \
+            ShutdownTimer.py
+
+      - name: 确认产物
+        run: |
+          ls -la dist-win
+          test -f "dist-win/${{ matrix.asset }}"
+
+      - name: 生成更新清单
+        run: |
+          python - "${{ matrix.manifest }}" "dist-win/${{ matrix.asset }}" \
+            "${{ matrix.notes_key }}" <<'PY'
+          import datetime, hashlib, json, os, pathlib, sys
+          manifest_name, asset_path, notes_key = sys.argv[1:4]
+          asset = pathlib.Path(asset_path)
+          h = hashlib.sha256()
+          with asset.open("rb") as f:
+              for chunk in iter(lambda: f.read(1 << 20), b""):
+                  h.update(chunk)
+          notes = json.loads(
+              pathlib.Path("release-notes.json").read_text(encoding="utf-8"))
+          if notes_key not in notes:
+              raise SystemExit("release-notes.json 里没有 %s 这一段" % notes_key)
+          version = os.environ["APP_VERSION"]
+          data = {
+              "version": version,
+              "release_date": datetime.date.today().isoformat(),
+              "notes": notes[notes_key]["notes"],
+              "download_url": os.environ["SITE_URL"].rstrip("/") + "/" + asset.name,
+              "sha256": h.hexdigest(),
+              "release_url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+                             + "/releases/tag/v" + version,
+              "notes_en": notes[notes_key]["notes_en"],
+          }
+          out = asset.with_name(manifest_name)
+          out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-${{ matrix.arch }}
+          path: |
+            dist-win/${{ matrix.asset }}
+            dist-win/${{ matrix.manifest }}
+
+  # ========================== macOS ==========================
+  macos:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15          # Apple Silicon（arm64）；v1.0.3/v1.0.4 都是这台出的
+            arch: arm64
+            notes_key: macos-arm64
+          - runner: macos-15-intel    # Intel x64（macos-13 已被 GitHub 关停）
+            arch: x64
+            notes_key: macos-x64
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VERSION: ${{ needs.version.outputs.app_version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pillow nuitka
+
+      - name: 从 app.ico 转出 .icns（.app 只认 icns）
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import subprocess, sys
+
+          src = Path("app.ico")
+          if not src.exists():
+              sys.exit("根目录没有 app.ico")
+          img = Image.open(src)
+          img.load()
+          img = img.convert("RGBA")
+          side = max(img.size)
+          if img.size != (side, side):
+              canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+              canvas.paste(img, ((side - img.size[0]) // 2,
+                                 (side - img.size[1]) // 2), img)
+              img = canvas
+          iconset = Path("build/app.iconset")
+          iconset.mkdir(parents=True, exist_ok=True)
+          for logic, scale in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1),
+                               (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)]:
+              px = logic * scale
+              name = "icon_%dx%d%s.png" % (logic, logic,
+                                          "@2x" if scale == 2 else "")
+              img.resize((px, px), Image.Resampling.LANCZOS).save(iconset / name)
+          subprocess.run(["iconutil", "-c", "icns", str(iconset),
+                          "-o", "build/app.icns"], check=True)
+          print("ok: build/app.icns")
+          PY
+
+      - name: 编译 .app（Nuitka 的 app bundle）
+        run: |
+          python -m nuitka --standalone --assume-yes-for-downloads \
+            --macos-create-app-bundle --macos-app-name=ShutdownTimer \
+            --macos-app-icon=build/app.icns \
+            --enable-plugin=tk-inter --include-package=PIL \
+            --output-dir=dist-mac \
+            ShutdownTimer.py
+
+      - name: 确认产物
+        run: |
+          ls -la dist-mac
+          APP="$(ls -d dist-mac/*.app | head -n 1)"
+          echo "bundle = $APP ($(du -sh "$APP" | cut -f1))"
+          test -d "$APP/Contents/MacOS"
+
+      - name: 打成 dmg（带 Applications 快捷方式）
+        run: |
+          APP="$(ls -d dist-mac/*.app | head -n 1)"
+          rm -rf dmg-stage && mkdir -p dmg-stage
+          ditto "$APP" "dmg-stage/ShutdownTimer.app"
+          ln -s /Applications "dmg-stage/Applications"
+          hdiutil create -volname "ShutdownTimer" -srcfolder dmg-stage \
+            -ov -format UDZO -fs HFS+ \
+            "dist-mac/ShutdownTimer-macos-${{ matrix.arch }}.dmg"
+          hdiutil verify "dist-mac/ShutdownTimer-macos-${{ matrix.arch }}.dmg"
+
+      - name: 生成更新清单
+        run: |
+          python - "version-macos-${{ matrix.arch }}.json" \
+            "dist-mac/ShutdownTimer-macos-${{ matrix.arch }}.dmg" \
+            "${{ matrix.notes_key }}" <<'PY'
+          import datetime, hashlib, json, os, pathlib, sys
+          manifest_name, asset_path, notes_key = sys.argv[1:4]
+          asset = pathlib.Path(asset_path)
+          h = hashlib.sha256()
+          with asset.open("rb") as f:
+              for chunk in iter(lambda: f.read(1 << 20), b""):
+                  h.update(chunk)
+          notes = json.loads(
+              pathlib.Path("release-notes.json").read_text(encoding="utf-8"))
+          if notes_key not in notes:
+              raise SystemExit("release-notes.json 里没有 %s 这一段" % notes_key)
+          version = os.environ["APP_VERSION"]
+          data = {
+              "version": version,
+              "release_date": datetime.date.today().isoformat(),
+              "notes": notes[notes_key]["notes"],
+              "download_url": os.environ["SITE_URL"].rstrip("/") + "/" + asset.name,
+              "sha256": h.hexdigest(),
+              "release_url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+                             + "/releases/tag/v" + version,
+              "notes_en": notes[notes_key]["notes_en"],
+          }
+          out = asset.with_name(manifest_name)
+          out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-${{ matrix.arch }}
+          path: |
+            dist-mac/ShutdownTimer-macos-${{ matrix.arch }}.dmg
+            dist-mac/version-macos-${{ matrix.arch }}.json
+
+  # ========================== 回写仓库 ==========================
+  # 四个 job 各交各的产物，这里一次提交换掉仓库里对应的文件。
+  # 某一条腿挂了（比如 macOS runner 抢不到机器）也不影响另外三条：
+  # 下载步骤 continue-on-error，缺哪个就少换哪个，日志里会写清楚。
+  publish:
+    needs: [version, windows, macos]
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 落到目标分支上，并确认源码就是编的那份
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            branch="${{ github.event.repository.default_branch }}"
+          fi
+          echo "目标分支：$branch"
+          git fetch --depth=1 origin "$branch"
+          # 分支可能已经往前走了。产物是按触发时那份源码编的，源码对不上
+          # 就不该把旧产物盖到新提交上，停手让人在新提交上重跑。
+          built_src=$(git rev-parse "$HEAD_SHA:ShutdownTimer.py")
+          tip_src=$(git rev-parse "FETCH_HEAD:ShutdownTimer.py")
+          if [ "$built_src" != "$tip_src" ]; then
+            echo "::error::origin/$branch 的 ShutdownTimer.py 已经变成 $tip_src，" \
+                 "这次编的是 $built_src，在新提交上重跑 build-release 即可。"
+            exit 1
+          fi
+          git checkout -B "$branch" FETCH_HEAD
+
+      - name: 取回构建好的产物
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: windows-x64
+          path: out/windows-x64
+
+      - name: 取回构建好的产物
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: windows-x86
+          path: out/windows-x86
+
+      - name: 取回构建好的产物
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: macos-arm64
+          path: out/macos-arm64
+
+      - name: 取回构建好的产物
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: macos-x64
+          path: out/macos-x64
+
+      - name: 换成对应版本的文件
+        env:
+          APP_VERSION: ${{ needs.version.outputs.app_version }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil
+          version = os.environ["APP_VERSION"]
+          root = pathlib.Path(".")
+          notes = json.loads(
+              pathlib.Path("release-notes.json").read_text(encoding="utf-8"))
+          pairs = [
+              ("windows-x64", "ShutdownTimer.exe", "version.json"),
+              ("windows-x86", "ShutdownTimer_x86.exe", "version-x86.json"),
+              ("macos-arm64", "ShutdownTimer-macos-arm64.dmg",
+               "version-macos-arm64.json"),
+              ("macos-x64", "ShutdownTimer-macos-x64.dmg", "version-macos-x64.json"),
+          ]
+          replaced, missing = [], []
+          for job, asset, manifest in pairs:
+              src = pathlib.Path("out") / job
+              if not (src / asset).exists():
+                  missing.append("%s（%s 没编出来）" % (asset, job))
+                  continue
+              shutil.copy2(src / asset, root / asset)
+              shutil.copy2(src / manifest, root / manifest)
+              replaced += [asset, manifest]
+
+          # 老程序读的是 update/version.json：形状不一样，sha256 沿用 x64 exe
+          x64 = root / "ShutdownTimer.exe"
+          if x64.exists():
+              h = hashlib.sha256()
+              with x64.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              date = ""
+              fresh = pathlib.Path("out/windows-x64/version.json")
+              if fresh.exists():
+                  date = json.loads(fresh.read_text(encoding="utf-8"))["release_date"]
+              legacy = {
+                  "version": version,
+                  "release_date": date,
+                  "notes": notes["legacy"]["notes"],
+                  "notes_en": notes["legacy"]["notes_en"],
+                  "download_url": os.environ["SITE_URL"].rstrip("/") + "/ShutdownTimer.exe",
+                  "sha256": h.hexdigest(),
+                  "release_url": "https://github.com/"
+                                 + os.environ["GITHUB_REPOSITORY"]
+                                 + "/releases/tag/v" + version,
+              }
+              (root / "update").mkdir(exist_ok=True)
+              (root / "update" / "version.json").write_bytes(
+                  (json.dumps(legacy, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+              replaced.append("update/version.json")
+
+          print("已替换：%s" % (", ".join(replaced) or "无"))
+          print("缺失：%s" % (", ".join(missing) or "无"))
+          if not replaced:
+              raise SystemExit("四个产物一个都没有，publish 无事可做")
+          PY
+
+      - name: 提交并推回仓库
+        env:
+          APP_VERSION: ${{ needs.version.outputs.app_version }}
+        run: |
+          set -euo pipefail
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            branch="${{ github.event.repository.default_branch }}"
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ShutdownTimer.exe ShutdownTimer_x86.exe \
+                    ShutdownTimer-macos-arm64.dmg ShutdownTimer-macos-x64.dmg \
+                    version.json version-x86.json \
+                    version-macos-arm64.json version-macos-x64.json \
+                    update/version.json
+          if git diff --cached --quiet; then
+            echo "仓库里已经是这份产物，无需提交"
+            exit 0
+          fi
+          git commit -m "chore(build): v${APP_VERSION} 产物与清单 [skip ci]"
+          git push origin "HEAD:refs/heads/${branch}"
+          git show --stat --oneline HEAD
