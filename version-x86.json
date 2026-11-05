@@ -1,9 +1,9 @@
 {
-  "version": "",
+  "version": "1.0.4",
   "release_date": "2026-11-05",
   "notes": "v1.0.4：与 x64 版功能一致（Windows 7 / 32 位）。",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer_x86.exe",
-  "sha256": "9f5c94d9b2e02eae9de0492bb3ea3c2dc3daa1adcf3cfbdf57512677b0c87f47",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v",
+  "sha256": "da99fb6940fb95efcea4a56a6f4a73ac919eb14a70e53d1f5da56cbb7d753ff1",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4",
   "notes_en": "v1.0.4: same features as the x64 build (Windows 7 / 32-bit)."
 }
