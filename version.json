@@ -1,9 +1,9 @@
 {
-  "version": "1.0.4",
-  "release_date": "2026-11-04",
+  "version": "",
+  "release_date": "2026-11-05",
   "notes": "v1.0.4：托盘常驻、锁屏/睡眠到点必关、主题切换跟手并修复高亮；新增分钟/小时单位、指定时刻与日循环、关机前提醒与定时日志。",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer.exe",
-  "sha256": "6daafa920923eb0bd22356467be732e9e61125ed72a1ec9bfba1420d27cbae0f",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4",
+  "sha256": "940318052b9c8bdde535799ab1ee67c0da17e6086d62d25d9e5d9b4cd605ceab",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v",
   "notes_en": "v1.0.4: tray residency, shutdown fires even when locked or asleep, instant theme switching with the highlight fixed; new minute/hour units, scheduled clock time and weekly rules, a 60-second pre-shutdown reminder and a shutdown log."
 }

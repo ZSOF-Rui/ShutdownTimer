@@ -1,9 +1,9 @@
 {
-  "version": "1.0.4",
-  "release_date": "2026-11-04",
+  "version": "",
+  "release_date": "2026-11-05",
   "notes": "新增：关闭窗口收进托盘常驻后台，定时单位三档（秒/分钟/小时）\n新增：按设定时刻关机与按星期循环的日规则，关机前 60 秒提醒，定时关机日志\n修复：锁屏 / 睡眠到点不关机（改用系统可唤醒定时器 + 独立线程兜底）\n修复：切换主题后选中高亮停在旧配色、主题切换响应拖沓",
   "notes_en": "New: closing the window now hides the app in the tray; timer units cover s/min/h\nNew: fire at a clock time, weekly repeating rules, a 60-second pre-shutdown reminder and a shutdown log\nFixed: timers never firing while locked or asleep (wakeable system timer plus a watchdog thread)\nFixed: theme switch left the settings highlight on the old colours and felt laggy",
   "download_url": "https://zsof-rui.github.io/ShutdownTimer/ShutdownTimer.exe",
-  "sha256": "6daafa920923eb0bd22356467be732e9e61125ed72a1ec9bfba1420d27cbae0f",
-  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v1.0.4"
+  "sha256": "940318052b9c8bdde535799ab1ee67c0da17e6086d62d25d9e5d9b4cd605ceab",
+  "release_url": "https://github.com/ZSOF-Rui/ShutdownTimer/releases/tag/v"
 }
