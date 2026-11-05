@@ -99,6 +99,8 @@ python ShutdownTimer.py
 - 更新提示文案在根目录 [`release-notes.json`](release-notes.json)，改文案不用动 workflow
 - 自动提交的信息带 `[skip ci]`，且 workflow 的 `paths-ignore` 排除了所有产物与清单，
   不会自己把自己再触发一遍
+- 同一个 `paths-ignore` 也排除了 README / `docs/` 截图 / changelog / 网页这些纯文档，
+  改文案不会白烧一轮四平台重编
 - 某一条腿没编出来（比如 macOS runner 一时抢不到机器）时，另外三条照样替换，
   日志里会写明缺了哪个
 

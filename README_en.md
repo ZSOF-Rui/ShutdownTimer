@@ -109,6 +109,9 @@ Pages picks them up, so no manual upload is involved.
   rewriting the copy never means editing the workflow
 - The automated commit carries `[skip ci]`, and the workflow's `paths-ignore` excludes
   every artifact and manifest, so it cannot re-trigger itself
+- The same `paths-ignore` also excludes documentation-only files — both READMEs, the
+  `docs/` screenshots, the changelog and the web page — so rewriting copy never burns
+  a four-platform rebuild
 - If one leg fails to build (a macOS runner that cannot get a machine, for instance),
   the other three are still replaced and the log says which one is missing
 

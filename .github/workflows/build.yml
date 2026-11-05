@@ -36,7 +36,10 @@ on:
       - 'assets/**'
       - '*.html'
       - 'README.md'
+      - 'README_*.md'
       - 'LICENSE'
+      - 'CNAME'
+      - '.gitignore'
 
 env:
   SITE_URL: 'https://zsof-rui.github.io/ShutdownTimer'
