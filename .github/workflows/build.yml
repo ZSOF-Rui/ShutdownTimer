@@ -40,6 +40,8 @@ on:
       - 'LICENSE'
       - 'CNAME'
       - '.gitignore'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
 
 env:
   SITE_URL: 'https://zsof-rui.github.io/ShutdownTimer'

@@ -114,6 +114,9 @@ Pages picks them up, so no manual upload is involved.
   a four-platform rebuild
 - If one leg fails to build (a macOS runner that cannot get a machine, for instance),
   the other three are still replaced and the log says which one is missing
+- Maintaining this repo? Start with [`AGENTS.md`](AGENTS.md) in the root (hard rules and
+  the release sequence) and [`docs/HANDOFF.md`](docs/HANDOFF.md) (current state,
+  verification commands, open items)
 
 ---
 

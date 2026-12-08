@@ -103,6 +103,8 @@ python ShutdownTimer.py
   改文案不会白烧一轮四平台重编
 - 某一条腿没编出来（比如 macOS runner 一时抢不到机器）时，另外三条照样替换，
   日志里会写明缺了哪个
+- 接手维护请先读仓库根目录的 [`AGENTS.md`](AGENTS.md)（红线与发布顺序）和
+  [`docs/HANDOFF.md`](docs/HANDOFF.md)（当前状态、验收命令、待办）
 
 ---
 
